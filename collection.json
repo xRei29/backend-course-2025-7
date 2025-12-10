@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "Inventory Service API - Lab 6",
+    "description": "Postman collection for testing Inventory Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register New Item",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "inventory_name",
+              "value": "Test Laptop",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "High-performance gaming laptop",
+              "type": "text"
+            },
+            {
+              "key": "photo",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/register",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["register"]
+        }
+      }
+    },
+    {
+      "name": "Get All Items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/inventory",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["inventory"]
+        }
+      }
+    },
+    {
+      "name": "Get Item by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/inventory/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["inventory", "1"]
+        }
+      }
+    },
+    {
+      "name": "Update Item",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"inventory_name\": \"Updated Laptop\",\n  \"description\": \"This item was updated via Postman\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/inventory/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["inventory", "1"]
+        }
+      }
+    },
+    {
+      "name": "Get Item Photo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/inventory/1/photo",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["inventory", "1", "photo"]
+        }
+      }
+    },
+    {
+      "name": "Update Item Photo",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/inventory/1/photo",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["inventory", "1", "photo"]
+        }
+      }
+    },
+    {
+      "name": "Search Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "id",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "includePhoto",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/search",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["search"]
+        }
+      }
+    },
+    {
+      "name": "Delete Item",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/inventory/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["inventory", "1"]
+        }
+      }
+    },
+    {
+      "name": "Get Register Form",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/RegisterForm.html",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["RegisterForm.html"]
+        }
+      }
+    },
+    {
+      "name": "Get Search Form",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/SearchForm.html",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["SearchForm.html"]
+        }
+      }
+    },
+    {
+      "name": "Get Swagger Docs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/docs",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["docs"]
+        }
+      }
+    }
+  ]
+}

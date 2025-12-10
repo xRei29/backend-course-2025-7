@@ -359,6 +359,55 @@ app.use((req, res) => {
   res.status(405).send('Method not allowed');
 });
 
+const { Pool } = require('pg');
+require('dotenv').config();
+
+// Підключення до бази даних
+const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  port: process.env.DB_PORT || 5432,
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || 'postgres',
+  database: process.env.DB_NAME || 'inventory'
+});
+
+// Тестовий маршрут для перевірки БД
+app.get('/api/test-db', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT NOW() as current_time');
+    res.json({
+      message: 'База даних працює',
+      time: result.rows[0].current_time
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Маршрут для отримання всіх предметів з БД
+app.get('/api/items', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM items ORDER BY id');
+    res.json(result.rows);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Маршрут для додавання предмета
+app.post('/api/items', async (req, res) => {
+  const { name, quantity, price, description } = req.body;
+  try {
+    const result = await pool.query(
+      'INSERT INTO items (name, quantity, price, description) VALUES ($1, $2, $3, $4) RETURNING *',
+      [name, quantity, price, description]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Запуск сервера
 app.listen(port, host, () => {
   console.log(`Inventory service running at http://${host}:${port}`);

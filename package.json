@@ -1,23 +1,19 @@
 {
-  "name": "backend-course-2025-6",
+  "name": "backend-course-2025-7",
   "version": "1.0.0",
-  "description": "",
-  "main": "app.js",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
+    "start": "node app.js --host 0.0.0.0 --port 3000 --cache ./cache",
+    "dev": "nodemon app.js --host 0.0.0.0 --port 3000 --cache ./cache",
+    "docker:dev": "docker-compose up --build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "commander": "^14.0.2",
-    "express": "^5.1.0",
-    "multer": "^2.0.2",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1"
+    "express": "^4.18.2",
+    "yargs": "^17.7.2",
+    "swagger-ui-express": "^5.0.0",
+    "pg": "^8.11.0",
+    "dotenv": "^16.0.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.0.1"
   }
 }
