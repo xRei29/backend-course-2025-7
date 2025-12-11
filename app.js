@@ -47,7 +47,7 @@ const swaggerOptions = {
     },
     servers: [
       {
-        url: `http://${host}:${port}`,
+        url: 'http://localhost:3000',  // ЗМІНИ ЦЕ
         description: 'Development server',
       },
     ],
@@ -354,36 +354,109 @@ app.post('/search', (req, res) => {
   res.json(result);
 });
 
-// Обробка недозволених методів
-app.use((req, res) => {
-  res.status(405).send('Method not allowed');
-});
+
 
 const { Pool } = require('pg');
 require('dotenv').config();
 
 // Підключення до бази даних
 const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
+  host: process.env.DB_HOST || 'db',
   port: process.env.DB_PORT || 5432,
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'inventory'
 });
 
+console.log('Attempting to connect to database...');
+
+/**
+ * @swagger
+ * /api/test-db:
+ *   get:
+ *     summary: Перевірка підключення до бази даних
+ *     description: Тестове підключення до PostgreSQL для лабораторної роботи №7
+ *     tags:
+ *       - Database
+ *     responses:
+ *       200:
+ *         description: Успішне підключення до БД
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "База даних працює"
+ *                 time:
+ *                   type: string
+ *                   format: date-time
+ *                   example: "2025-12-11T00:03:48.870Z"
+ *                 items_count:
+ *                   type: string
+ *                   example: "3"
+ *       500:
+ *         description: Помилка підключення до БД
+ */
 // Тестовий маршрут для перевірки БД
 app.get('/api/test-db', async (req, res) => {
   try {
+    console.log('Testing database connection...');
     const result = await pool.query('SELECT NOW() as current_time');
+    console.log('Database connection successful');
     res.json({
       message: 'База даних працює',
-      time: result.rows[0].current_time
+      time: result.rows[0].current_time,
+      items_count: (await pool.query('SELECT COUNT(*) FROM items')).rows[0].count
     });
   } catch (error) {
+    console.error('Database error:', error.message);
     res.status(500).json({ error: error.message });
   }
 });
 
+/**
+ * @swagger
+ * /api/items:
+ *   get:
+ *     summary: Отримати всі предмети з бази даних
+ *     description: Повертає список всіх предметів з таблиці items
+ *     tags:
+ *       - Database
+ *     responses:
+ *       200:
+ *         description: Список предметів
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                     example: 1
+ *                   name:
+ *                     type: string
+ *                     example: "Ноутбук"
+ *                   quantity:
+ *                     type: integer
+ *                     example: 10
+ *                   price:
+ *                     type: number
+ *                     format: float
+ *                     example: 25000.00
+ *                   description:
+ *                     type: string
+ *                     example: "Игровой ноутбук"
+ *                   created_at:
+ *                     type: string
+ *                     format: date-time
+ *                     example: "2025-12-11T00:03:48.870Z"
+ *       500:
+ *         description: Помилка бази даних
+ */
 // Маршрут для отримання всіх предметів з БД
 app.get('/api/items', async (req, res) => {
   try {
@@ -394,6 +467,63 @@ app.get('/api/items', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/items:
+ *   post:
+ *     summary: Додати новий предмет в базу даних
+ *     description: Створює новий запис в таблиці items
+ *     tags:
+ *       - Database
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - price
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: "Монітор"
+ *               quantity:
+ *                 type: integer
+ *                 example: 5
+ *                 default: 0
+ *               price:
+ *                 type: number
+ *                 format: float
+ *                 example: 8000.00
+ *               description:
+ *                 type: string
+ *                 example: "4K монітор"
+ *     responses:
+ *       201:
+ *         description: Предмет успішно створений
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: integer
+ *                   example: 4
+ *                 name:
+ *                   type: string
+ *                 quantity:
+ *                   type: integer
+ *                 price:
+ *                   type: number
+ *                 description:
+ *                   type: string
+ *                 created_at:
+ *                   type: string
+ *                   format: date-time
+ *       500:
+ *         description: Помилка бази даних
+ */
 // Маршрут для додавання предмета
 app.post('/api/items', async (req, res) => {
   const { name, quantity, price, description } = req.body;
@@ -406,6 +536,11 @@ app.post('/api/items', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+});
+
+// Обробка недозволених методів
+app.use((req, res) => {
+  res.status(405).send('Method not allowed');
 });
 
 // Запуск сервера
