@@ -1,21 +1,39 @@
 const express = require('express');
-const { program } = require('commander');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
 
-// Парсинг аргументів командного рядка
-program
-  .requiredOption('-h, --host <host>', 'Host address')
-  .requiredOption('-p, --port <port>', 'Port number')
-  .requiredOption('-c, --cache <cache>', 'Cache directory path')
-  .parse(process.argv);
+// ======== НОВИЙ КОД (yargs) ========
+const yargs = require('yargs/yargs');
+const { hideBin } = require('yargs/helpers');
 
-const { host, port, cache } = program.opts();
+const argv = yargs(hideBin(process.argv))
+  .option('host', {
+    alias: 'h',
+    describe: 'Host address',
+    type: 'string',
+    demandOption: true
+  })
+  .option('port', {
+    alias: 'p',
+    describe: 'Port number',
+    type: 'number',
+    demandOption: true
+  })
+  .option('cache', {
+    alias: 'c',
+    describe: 'Cache directory path',
+    type: 'string',
+    demandOption: true
+  })
+  .argv;
 
-// Створення директорії для кешу, якщо її немає
+const { host, port, cache } = argv;
+
+
+// Створення директорії для кешу
 if (!fs.existsSync(cache)) {
   fs.mkdirSync(cache, { recursive: true });
   console.log(`Created cache directory: ${cache}`);
@@ -47,7 +65,7 @@ const swaggerOptions = {
     },
     servers: [
       {
-        url: 'http://localhost:3000',  // ЗМІНИ ЦЕ
+        url: 'http://localhost:3000',
         description: 'Development server',
       },
     ],
